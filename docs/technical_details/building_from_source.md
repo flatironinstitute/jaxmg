@@ -2,7 +2,7 @@
 
 The native backend is built with CMake against the public FFI headers shipped
 with `jaxlib`. It borrows XLA's NCCL communicator through the Collectives C
-extension; a JAX/XLA source checkout and Bazel are not required.
+extension.
 
 ## Requirements
 
