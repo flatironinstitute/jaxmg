@@ -20,7 +20,7 @@
 #include <cuda_runtime_api.h>
 #include <library_types.h>
 
-namespace xla::gpu {
+namespace jaxmg {
 
 // Zeros the strict upper triangle of a distributed square matrix in place.
 // The buffer holds one rank's local block in 2D block-cyclic, column-major
@@ -43,6 +43,13 @@ cudaError_t GatherDistributedPivots(cudaStream_t cuda_stream,
                                     int64_t tile_size, int64_t process_count,
                                     int32_t process, int64_t index_base);
 
-}  // namespace xla::gpu
+// Packs a lower-triangle tile into its conjugate-transposed, column-major
+// counterpart. For a diagonal tile, fills both triangles from the lower one.
+// The packed output must not alias A and holds rows * cols elements.
+cudaError_t PackHermitianTile(
+    cudaStream_t stream, cudaDataType_t dtype, const void* a, int64_t ld,
+    int64_t rows, int64_t cols, bool diagonal, void* packed);
+
+}  // namespace jaxmg
 
 #endif  // JAXMG_FACTOR_EXTRACT_H_

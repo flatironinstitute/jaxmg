@@ -32,9 +32,12 @@
 #include <cusolverMp.h>
 
 #include "../xla_ffi/runtime.h"
-#include "third_party/nccl/nccl.h"
+#include "cusolvermp_cache.h"
+#include "../memory_redist/memory_redist.h"
+#include <nccl.h>
+#include "absl/functional/function_ref.h"
 
-namespace xla::gpu {
+namespace jaxmg {
 
 // Typed table of the cuSOLVERMp entry points used by the native solver handlers.
 // Grouping the functions here keeps runtime invocation consistent across the
@@ -42,6 +45,7 @@ namespace xla::gpu {
 struct CusolverMpApi {
   decltype(&cusolverMpCreate) create = &cusolverMpCreate;
   decltype(&cusolverMpDestroy) destroy = &cusolverMpDestroy;
+  decltype(&cusolverMpSetStream) set_stream = &cusolverMpSetStream;
   decltype(&cusolverMpGetVersion) get_version = &cusolverMpGetVersion;
   decltype(&cusolverMpCreateDeviceGrid) create_grid =
       &cusolverMpCreateDeviceGrid;
@@ -59,6 +63,12 @@ struct CusolverMpApi {
   decltype(&cusolverMpGetrf_bufferSize) getrf_buffer_size =
       &cusolverMpGetrf_bufferSize;
   decltype(&cusolverMpGetrf) getrf = &cusolverMpGetrf;
+  decltype(&cusolverMpPotri_bufferSize) potri_buffer_size =
+      &cusolverMpPotri_bufferSize;
+  decltype(&cusolverMpPotri) potri = &cusolverMpPotri;
+  decltype(&cusolverMpGetri_bufferSize) getri_buffer_size =
+      &cusolverMpGetri_bufferSize;
+  decltype(&cusolverMpGetri) getri = &cusolverMpGetri;
   decltype(&cusolverMpGetrs_bufferSize) getrs_buffer_size =
       &cusolverMpGetrs_bufferSize;
   decltype(&cusolverMpGetrs) getrs = &cusolverMpGetrs;
@@ -160,12 +170,16 @@ enum CusolverMpStatusCode : int32_t {
   kOrgqrInfoNonzero = 61,
   kFactorExtractFailed = 62,
   kPivotGatherFailed = 63,
+  kInverseWorkspaceFailed = 64,
+  kInverseFailed = 65,
+  kInverseInfoNonzero = 66,
 };
 
 inline constexpr int kPotrsStatusSize = 40;
 inline constexpr int kPotrfStatusSize = 26;
 inline constexpr int kLuSolveStatusSize = 41;
 inline constexpr int kGetrfStatusSize = 28;
+inline constexpr int kInverseStatusSize = 32;
 inline constexpr int kSyevdStatusSize = 36;
 inline constexpr int kGesvdStatusSize = 42;
 inline constexpr int kPolarStatusSize = 32;
@@ -197,16 +211,24 @@ struct ResolvedProcessGrid {
   int64_t grid_mapping = 0;
 };
 
-// Places the communicator ranks on the process grid at run time, from XLA's
-// device assignment, the way XLA resolves the `partition-id` of a device.
-// `partition_slots[p]` is the row-major process-grid slot of the shard computed
-// by partition `p`, which Python derives from the abstract JAX mesh as
-// `jax.lax.axis_index` does. Partition `p` runs on the device XLA assigns to it,
-// whose communicator rank is its rank in the clique borrowed from XLA.
+// Places logical communicator ranks on the process grid. Python derives
+// partition_slots from the abstract mesh in the same order as axis_index;
+// the public FFI requests NCCL ranks in that logical partition order.
 absl::StatusOr<ResolvedProcessGrid> ResolveProcessGrid(
-    const char* caller, const CollectiveParams* collective_params,
+    const char* caller,
     absl::Span<const int64_t> partition_slots, int64_t process_rows,
     int64_t process_cols);
+
+// Shared factor/inverse pipeline: prepare one square matrix, execute the
+// numerical step, then restore its JAX layout using the same bounded scratch.
+absl::Status DispatchSquareMatrix(
+    const char* caller, cudaStream_t cuda_stream,
+    int64_t process_rows, int64_t process_cols, int64_t n, int64_t tile_size,
+    absl::Span<const int64_t> partition_slots, ffi::AnyBuffer a,
+    ffi::Result<ffi::AnyBuffer> result,
+    CollectiveContext collectives,
+    absl::FunctionRef<absl::Status(const ResolvedProcessGrid&,
+                                 const Padded2DRedistScratch&)> compute);
 
 // Converts an NCCL communicator rank into the process-row/process-column
 // coordinate used by cuSOLVERMp descriptors.
@@ -215,8 +237,9 @@ std::pair<int32_t, int32_t> ProcessCoordFromRank(int nccl_rank,
                                                  int64_t process_cols,
                                                  int64_t grid_mapping);
 
-// Owns one invocation's cuSOLVERMp handle and grid, but only borrows XLA's
-// NCCL communicator. The caller's status vector must outlive this object;
+// Holds exclusive access to cached cuSOLVERMp setup for one invocation, or
+// owns the handle/grid when caching is disabled. XLA owns the borrowed NCCL
+// communicator. The caller's status vector must outlive this object;
 // its first ten fields follow the common runtime diagnostic layout.
 // The raw cuSOLVER status is at index 11, except for QR which uses index 12.
 // Matrix descriptors and solver-specific workspace remain with the caller.
@@ -230,18 +253,23 @@ class CusolverMpExecution {
   CusolverMpExecution& operator=(const CusolverMpExecution&) = delete;
 
   // Select the matrix's CUDA device, borrow the assigned communicator,
-  // validate its process grid, and create the handle/grid. Runtime failures
-  // set status[0]; invalid grid mappings return an absl::Status error.
+  // validate its process grid, and borrow the cached handle/grid,
+  // or create them when JAXMG_CUSOLVERMP_CACHE=0.
+  // Runtime failures set status[0]; invalid grid mappings return an
+  // absl::Status error. Grid creation failures terminate the process before
+  // any further communication.
   absl::Status Initialize(
       const char* caller, cudaStream_t cuda_stream, const void* matrix,
       int64_t process_rows, int64_t process_cols, int64_t grid_mapping,
       absl::Span<const int64_t> rank_map,
-      const CollectiveParams* collective_params,
-      const CollectiveCliques* collective_cliques);
+      CollectiveContext collectives);
 
   // Close explicitly before collective status agreement so cleanup failures
   // are included. The destructor also covers early returns; repeated closes
-  // are harmless. The borrowed NCCL communicator remains valid afterwards.
+  // are harmless. Cached execution finishes its CUDA work before unlocking;
+  // the cache retains its resources while XLA retains the NCCL communicator.
+  // Grid destruction failure terminates the process, since the
+  // borrowed NCCL communicator is no longer safe for status agreement.
   void Close();
 
   CusolverMpApi api;
@@ -253,6 +281,9 @@ class CusolverMpExecution {
  private:
   absl::Span<int32_t> status_;
   size_t raw_status_index_;
+  cudaStream_t cuda_stream_ = nullptr;
+  std::unique_lock<std::mutex> cache_lock_;
+  bool cached_ = false;
 };
 
 // Computes the ScaLAPACK/NUMROC local length owned by one process coordinate
@@ -263,11 +294,15 @@ int64_t LocalNumroc(int64_t n, int64_t block, int32_t process,
 // Copies a solver's per-rank status vector from host memory into the
 // JAX-visible rank-1 device status output.
 template <size_t N>
-absl::Status CopyStatusToDevice(se::Stream* stream,
+absl::Status CopyStatusToDevice(cudaStream_t cuda_stream,
                                 const std::array<int32_t, N>& status,
-                                ffi::Result<ffi::BufferR1<S32>> out) {
-  se::DeviceAddress<int32_t> dst = out->device_memory();
-  return stream->MemcpyH2D(absl::MakeConstSpan(status), &dst);
+                                ffi::Result<ffi::BufferR1<ffi::S32>> out) {
+  JAXMG_RETURN_IF_CUDA_ERROR(cudaMemcpyAsync(
+      out->typed_data(), status.data(), sizeof(status),
+      cudaMemcpyHostToDevice, cuda_stream));
+  // The stack-resident status array must remain alive until the copy finishes.
+  JAXMG_RETURN_IF_CUDA_ERROR(cudaStreamSynchronize(cuda_stream));
+  return absl::OkStatus();
 }
 
 // Encodes workspace byte sizes compactly in status vectors as KiB.
@@ -279,7 +314,7 @@ int32_t SizeToKiBForStatus(size_t bytes);
 // Every rank must enter this call in the same order with a usable communicator.
 absl::Status SynchronizeSolverStatus(
     cudaStream_t cuda_stream, ncclComm_t comm,
-    ffi::Result<ffi::BufferR1<S32>> status_out, int32_t* status_code);
+    ffi::Result<ffi::BufferR1<ffi::S32>> status_out, int32_t* status_code);
 
 // Overwrites every element of each result buffer, padding included, with the
 // SolverTraits NaN of its dtype when `status_code` is not kStatusOk.
@@ -298,6 +333,6 @@ void CusolverMpDebug(int rank, const char* format, ...);
 // rank binds cuSOLVERMp to the correct local GPU.
 absl::StatusOr<int> DeviceForCudaPointer(const void* ptr);
 
-}  // namespace xla::gpu
+}  // namespace jaxmg
 
 #endif  // JAXMG_CUSOLVERMP_COMMON_H_

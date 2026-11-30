@@ -1,156 +1,126 @@
-# Building the Native Backend
+# Building from source
 
-Most users should install a prebuilt wheel from the
-[Installation](../install.md) page. Build from source when changing the
-C++/CUDA backend, updating JAX or CUDA, or targeting a platform not covered by
-the release wheels.
-
-## Why a separate native build is needed
-
-JAXMg uses internal XLA C++ interfaces for FFI and GPU communicator access.
-These interfaces are available through Bazel's `@xla` repository inside the
-matching JAX source tree; they are not distributed as a standalone library.
-
-The build therefore combines:
-
-- the JAXMg C++/CUDA sources;
-- the JAX `0.11.1` checkout and its pinned XLA revision;
-- the selected CUDA and cuSOLVERMp dependencies.
-
-The result is `libjaxmg_xla_comm_backend.so`, installed under
-`src/jaxmg/cu12/` or `src/jaxmg/cu13/`.
-
-```text
-JAXMg sources + JAX/XLA checkout + cuSOLVERMp
-                        |
-                        v
-               pinned Bazel/CUDA build
-                        |
-                        v
-        src/jaxmg/cuXX/libjaxmg_xla_comm_backend.so
-```
+The native backend is built with CMake against the public FFI headers shipped
+with `jaxlib`. It borrows XLA's NCCL communicator through the Collectives C
+extension.
 
 ## Requirements
 
-You need Linux on `x86_64` or `aarch64`, Git, a Docker-compatible container
-runtime, and enough storage for the JAX checkout and Bazel cache.
+- Linux on `x86_64` or `aarch64`;
+- Docker
+OR
+- Python 3.12 or later;
+- a CUDA 12.9 or CUDA 13 development toolkit, including `nvcc`;
+- CMake 3.26 or later, Ninja, Git, and a C++17 compiler;
+- the matching cuSOLVERMp and NCCL development headers and libraries.
 
-CUDA 12 builds support:
+CMake fetches a pinned Abseil release for internal status handling.
 
+## Build the backend
+
+### Docker
+
+The backend can be built inside NVIDIA's CUDA development images, the same
+images CI uses for the release wheels, so no local CUDA toolkit is needed. Run
+the command from the root of the JAXMg repository. It writes the backend into
+`src/jaxmg/cu12/` or `src/jaxmg/cu13/` in your checkout; the Python environment
+and the CMake build tree stay inside the container. No GPU is needed.
+
+CUDA 12:
+
+```bash
+docker run --rm -v "$PWD":/jaxmg -w /jaxmg \
+  nvidia/cuda:12.9.1-devel-rockylinux8 bash -euc '
+    dnf install -y git python3.12
+    python3.12 -m venv /opt/venv
+    source /opt/venv/bin/activate
+    pip install cmake ninja "jax==0.11.2" \
+      "nvidia-cusolvermp-cu12==0.10.0.27368" "nvidia-nccl-cu12==2.32.6"
+    JAXMG_BUILD_DIR=/tmp/build ./build_native_backend.sh
+  '
+```
+
+CUDA 13:
+
+```bash
+docker run --rm -v "$PWD":/jaxmg -w /jaxmg \
+  nvidia/cuda:13.0.2-devel-rockylinux8 bash -euc '
+    dnf install -y git python3.12
+    python3.12 -m venv /opt/venv
+    source /opt/venv/bin/activate
+    pip install cmake ninja "jax==0.11.2" \
+      "nvidia-cusolvermp-cu13==0.10.0.27368" "nvidia-nccl-cu13==2.32.6"
+    JAXMG_BUILD_DIR=/tmp/build ./build_native_backend.sh
+  '
+```
+
+### Custom
+
+From the JAXMg repository, prepare a Python environment and install the
+minimum supported FFI headers and the dependencies for your CUDA version.
+Point `CUDA_HOME` at a matching CUDA toolkit; if it is unset, the script uses `CUDA_ROOT` and then `/usr/local/cuda`.
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+```
+Then for CUDA 12:
+
+```bash
+python -m pip install cmake ninja 'jax==0.11.2' \
+  'nvidia-cusolvermp-cu12==0.10.0.27368' 'nvidia-nccl-cu12==2.32.6'
+CUDA_HOME=/path/to/cuda-12.9 ./build_native_backend.sh
+```
+
+For CUDA 13:
+
+```bash
+python -m pip install cmake ninja 'jax==0.11.2' \
+  'nvidia-cusolvermp-cu13==0.10.0.27368' 'nvidia-nccl-cu13==2.32.6'
+CUDA_HOME=/path/to/cuda-13 ./build_native_backend.sh
+```
+The script discovers the installed FFI and NVIDIA wheel
+headers and writes the backend to
+`src/jaxmg/cu12/libjaxmg_xla_comm_backend.so` or the corresponding `cu13`
+directory.
+
+## CUDA architectures
+
+The default build includes the following supported GPU architectures and PTX for forward compatibility:
+
+CUDA 12
 ```text
 sm_70,sm_80,sm_90,sm_120,compute_90
 ```
 
-CUDA 13 builds omit Volta:
-
+CUDA 13
 ```text
 sm_80,sm_90,sm_120,compute_90
 ```
-
-## 1. Start the JAX build container
-
-Clone the JAX version pinned by JAXMg and start its CI container:
+For a local build targeting only an H100, for example:
 
 ```bash
-git clone --branch jax-v0.11.1 https://github.com/jax-ml/jax.git
-cd jax
-./ci/utilities/run_docker_container.sh
+JAXMG_CUDA_ARCHITECTURES='90' JAXMG_BUILD_JOBS=8 ./build_native_backend.sh
 ```
 
-Configure the workspace for the CUDA major version being built:
+In the Docker commands, set these variables on the `./build_native_backend.sh` line instead.
+
+## Package and test
+
+Install the source checkout after building the backend:
 
 ```bash
-CUDA_MAJOR=12
-docker exec -e JAXCI_CUDA_VERSION="$CUDA_MAJOR" jax bash -lc '
-  source ci/envs/default.env
-  source ci/utilities/setup_build_environment.sh
-  arch=$(uname -m)
-  python build/build.py build \
-    --wheels=jax-cuda-plugin \
-    --configure_only \
-    --bazel_options=--config="ci_linux_${arch}_cuda${JAXCI_CUDA_VERSION}" \
-    --python_version="${JAXCI_HERMETIC_PYTHON_VERSION}" \
-    --cuda_major_version="${JAXCI_CUDA_VERSION}" \
-    --output_path="${JAXCI_OUTPUT_DIR}"'
+python -m pip install -e '.[cuda12]'
 ```
 
-Use `CUDA_MAJOR=13` when building the CUDA 13 backend.
-
-## 2. Copy the JAXMg build inputs
-
-The container mounts the JAX checkout at `/jax`. Copy JAXMg into that checkout
-so Bazel can compile it alongside `@xla`:
+The cache and FFI contract tests use fake library calls and run without a GPU:
 
 ```bash
-JAXMG=/absolute/path/to/jaxmg
-JAXCO=/absolute/path/to/jax
-
-mkdir -p "$JAXCO/jaxmg"
-cp -r \
-  "$JAXMG"/src \
-  "$JAXMG"/bazel \
-  "$JAXMG"/build_native_backend.sh \
-  "$JAXMG"/pyproject.toml \
-  "$JAXMG"/setup.py \
-  "$JAXCO/jaxmg/"
+JAXMG_RUN_NATIVE_TESTS=ON ./build_native_backend.sh
 ```
 
-## 3. Compile
-
-Choose the values for the backend:
-
-```bash
-CUDA_MAJOR=12
-CUSOLVERMP_PACKAGE=nvidia-cusolvermp-cu12==0.9.1.9318.post1
-CAPABILITIES=sm_70,sm_80,sm_90,sm_120,compute_90
-```
-
-Then run:
-
-```bash
-docker exec \
-  -e CUDA_MAJOR \
-  -e CUSOLVERMP_PACKAGE \
-  -e CAPABILITIES \
-  jax bash -lc '
-    python -m pip install "$CUSOLVERMP_PACKAGE"
-    JAX_SRC=/jax \
-    JAXMG_ROOT=/jax/jaxmg \
-    CUDA_MAJOR="$CUDA_MAJOR" \
-    JAXMG_XLA_CUDA_COMPUTE_CAPABILITIES="$CAPABILITIES" \
-    JAXMG_XLA_BAZEL_JOBS=$(nproc) \
-    /jax/jaxmg/build_native_backend.sh'
-```
-
-For CUDA 13, use:
-
-```bash
-CUDA_MAJOR=13
-CUSOLVERMP_PACKAGE=nvidia-cusolvermp-cu13==0.9.1.9318.post1
-CAPABILITIES=sm_80,sm_90,sm_120,compute_90
-```
-
-The script discovers cuSOLVERMp, stages the Bazel package, compiles the shared
-library, and installs it under `/jax/jaxmg/src/jaxmg/cuXX/`.
-
-Copy the result back to the original checkout:
-
-```bash
-cp \
-  "$JAXCO/jaxmg/src/jaxmg/cu${CUDA_MAJOR}/libjaxmg_xla_comm_backend.so" \
-  "$JAXMG/src/jaxmg/cu${CUDA_MAJOR}/"
-```
-
-## 4. Install and test
-
-Install the source tree with the matching runtime extra:
-
-```bash
-cd "$JAXMG"
-python -m venv .venv
-.venv/bin/python -m pip install -e ".[cuda12]"
-```
-
-Run the [Cholesky example](../examples/potrs.md) to verify a solver call. Native
-contributors should then run the GPU smoke suite described in
-[Contributing](contributing.md).
+Numerical validation still requires GPUs. GitHub Actions builds both CUDA
+backends and packages them into one Python-independent wheel per architecture;
+Jenkins tests the same x86_64 wheel with the supported JAX runtimes. See
+[CONTRIBUTING.md](https://github.com/flatironinstitute/jaxmg/blob/main/CONTRIBUTING.md)
+for the test and release workflows.
