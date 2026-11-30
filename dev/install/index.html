@@ -716,6 +716,29 @@
   
   
     <li class="md-nav__item">
+      <a href="../examples/potri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Cholesky inversion
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../examples/lu_solve/" class="md-nav__link">
         
   
@@ -745,6 +768,29 @@
   
   <span class="md-ellipsis">
     LU factorization
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/getri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    LU inversion
     
   </span>
   
@@ -996,6 +1042,29 @@
   
   
     <li class="md-nav__item">
+      <a href="../api/potri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    jaxmg.potri
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../api/lu_solve/" class="md-nav__link">
         
   
@@ -1025,6 +1094,29 @@
   
   <span class="md-ellipsis">
     jaxmg.getrf
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/getri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    jaxmg.getri
     
   </span>
   
@@ -1484,8 +1576,9 @@
 package, so it will warn you to install a GPU-compatible version of JAX.</p>
 </div>
 <h2 id="jax-compatibility">JAX compatibility<a class="headerlink" href="#jax-compatibility" title="Permanent link">¤</a></h2>
-<p>JAXMg uses internal JAX/XLA interfaces, so each release supports specific JAX
-versions:</p>
+<p>This development branch uses the public Collectives C FFI, available from JAX
+<code>0.11.2</code>, without linking XLA. Compatibility testing covers JAX <code>0.11.2</code>,
+<code>0.12.0.1</code>, and <code>0.12.1</code>. Released versions use the following JAX ranges:</p>
 <table>
 <thead>
 <tr>
@@ -1541,10 +1634,17 @@ NVIDIA GPU families are:</p>
 </tr>
 </tbody>
 </table>
-<p>The prebuilt binaries use cuSOLVERMp <code>0.9.1.9318.post1</code>. See
+<p>The prebuilt binaries use cuSOLVERMp <code>0.10.0.27368</code>. See
 <a href="../technical_details/building_from_source/">Building from source</a> for the native
 build procedure.</p>
 <h2 id="runtime-requirements">Runtime requirements<a class="headerlink" href="#runtime-requirements" title="Permanent link">¤</a></h2>
+<p>CUDA 13 installations require CUDA 13.0 Update 2 or newer and cuBLAS 13.1 or
+newer. Use NCCL 2.32.6 or newer with either CUDA version. The <code>cuda12</code>
+and <code>cuda13</code> extras install dependencies satisfying these requirements
+automatically.</p>
+<p>For local installations using older NCCL, set <code>NCCL_NVLS_ENABLE=0</code> to avoid
+the NVLS correctness issue documented by
+<a href="https://docs.nvidia.com/cuda/cusolvermp/release_notes/index.html">NVIDIA</a>.</p>
 <p>cuSOLVERMp requires a one-to-one mapping between processes and GPUs. Multi-GPU
 and multi-node JAXMg jobs must therefore be launched with one Python process per
 GPU and initialized with

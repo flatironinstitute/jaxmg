@@ -633,6 +633,29 @@
   
   
     <li class="md-nav__item">
+      <a href="../../examples/potri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Cholesky inversion
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../examples/lu_solve/" class="md-nav__link">
         
   
@@ -662,6 +685,29 @@
   
   <span class="md-ellipsis">
     LU factorization
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/getri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    LU inversion
     
   </span>
   
@@ -913,6 +959,29 @@
   
   
     <li class="md-nav__item">
+      <a href="../../api/potri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    jaxmg.potri
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../api/lu_solve/" class="md-nav__link">
         
   
@@ -942,6 +1011,29 @@
   
   <span class="md-ellipsis">
     jaxmg.getrf
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/getri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    jaxmg.getri
     
   </span>
   
@@ -1977,9 +2069,10 @@ S_{\mathrm{scratch}}
 and padded local shape. These values are static for a compiled JAX call, so the
 same native schedule is reused on every execution.</p>
 <h2 id="communication-and-orchestration">Communication and orchestration<a class="headerlink" href="#communication-and-orchestration" title="Permanent link">¤</a></h2>
-<p>JAXMg builds the native backend against the matching XLA source through Bazel.
-This gives the FFI handler access to XLA's underlying NCCL communicator handle
-(<code>ncclComm_t</code>). The same communicator is borrowed for the inter-rank
+<p>JAXMg requests an ordered communicator through XLA's public Collectives FFI
+extension and borrows its underlying NCCL handle (<code>ncclComm_t</code>) at execution.
+Communicator ranks follow the logical JAX partition order, independently of
+physical device IDs. The same communicator is borrowed for the inter-rank
 redistribution and passed to cuSOLVERMp for solver execution. Movements that
 remain on one rank use local CUDA operations on the XLA-provided stream.</p>
 <p>The forward redistribution, solver operation, and reverse redistribution
@@ -1993,42 +2086,46 @@ inverse block-cyclic cycles, reverses edge-padding alignment when needed, and
 restores row-major local memory. Python then removes visible capacity padding.</p>
 <p>For <code>potrs</code>, <code>lu_solve</code>, and <code>least_squares</code>, a vector solve input is represented
 internally as a one-column matrix. The public wrappers restore the original
-vector rank before returning the result. Since <code>cusolverMpGels</code> requires every
-process-grid column to own solve-input data, a vector passed to <code>least_squares</code>
-uses a process grid with one column.</p>
+vector rank before returning the result. On grids with multiple process
+columns, <code>cusolverMpGels</code> requires B to span at least as many column tiles as A.
+A vector passed to <code>least_squares</code> therefore uses a process grid with one column.</p>
 <h2 id="solver-specific-native-work">Solver-specific native work<a class="headerlink" href="#solver-specific-native-work" title="Permanent link">¤</a></h2>
-<p>The redistribution stages are shared by every solver workflow. Their main
-differences are the cuSOLVERMp call sequence and solver workspace:</p>
+<p>The <a href="../#solver-workflows">solver workflows</a> share the redistribution
+stages but differ in their buffer requirements and output restoration:</p>
 <ul>
-<li><code>potrs</code> calls <code>cusolverMpPotrf</code> followed by <code>cusolverMpPotrs</code>. If
-  <code>return_logdet=True</code>, each process reads the Cholesky diagonal entries it owns
+<li><code>potrs</code> optionally extracts the log determinant from the Cholesky factor.
+  With <code>return_logdet=True</code>, each process reads the diagonal entries it owns,
   and the rank-local sums are combined by an in-place NCCL all-reduce.</li>
-<li><code>potrf</code> calls <code>cusolverMpPotrf</code> without a solve. cuSOLVERMp leaves the input
-  in the strict upper triangle, so a kernel zeros it in the block-cyclic layout
-  before the factor is reverse-redistributed in place of the donated A.</li>
-<li><code>lu_solve</code> calls <code>cusolverMpGetrf</code> followed by <code>cusolverMpGetrs</code> and allocates
-  a pivot vector according to the local cuSOLVERMp column ownership.</li>
-<li><code>getrf</code> calls <code>cusolverMpGetrf</code> without a solve and reverse-redistributes the
-  packed LU factor in place of the donated A. Each rank scatters the pivots of
-  the columns it owns into a global vector, and an NCCL max all-reduce
-  replicates that vector on every rank.</li>
-<li><code>least_squares</code> calls <code>cusolverMpGels</code>. The solve input has <span class="arithmatex">\(M\)</span> rows on entry
-  and is overwritten in place. The native backend copies its first <span class="arithmatex">\(N\)</span> rows
-  into a separate solution buffer while still in block-cyclic storage, then
-  restores the work buffer and solution using the same redistribution scratch.</li>
-<li><code>qr</code> calls <code>cusolverMpGeqrf</code>, copies the distributed upper triangle into the
-  <span class="arithmatex">\(R\)</span> output, and calls <code>cusolverMpOrgqr</code> to overwrite the donated input with
-  reduced <span class="arithmatex">\(Q\)</span>. Both factors are then reverse-redistributed.</li>
-<li><code>syevd</code> calls <code>cusolverMpSyevd</code>. Its eigenvector-producing mode materializes a
-  full distributed eigenvector matrix and reverses the redistribution for that
-  output. Its eigenvalues-only mode omits both operations.</li>
-<li><code>gesvd</code> calls <code>cusolverMpGesvd</code> for rectangular matrices. U and Vh are
-  selected independently in reduced or full form, and only requested vector
-  matrices are allocated and reverse-redistributed. The shared scratch buffer
-  is sized to the largest requirement among A and those outputs.</li>
-<li><code>polar</code> calls <code>cusolverMpPolar</code> for tall or square matrices. A is overwritten
-  by the polar factor, while the optional H matrix is allocated and
-  reverse-redistributed only when requested.</li>
+<li><code>potrf</code> zeros the strict upper triangle, which cuSOLVERMp leaves unchanged,
+  in the block-cyclic layout before restoring the lower factor in place of
+  the donated A.</li>
+<li><code>potri</code> overwrites the Cholesky factor with the inverse, releasing
+  factorization workspace before allocating inversion workspace. It
+  completes the Hermitian upper triangle through tile-sized transfers using
+  the shared redistribution scratch, without a second matrix-sized buffer.</li>
+<li><code>lu_solve</code> allocates a pivot vector according to the local cuSOLVERMp column
+  ownership.</li>
+<li><code>getrf</code> restores the packed LU factor in place of the donated A. Each rank
+  scatters the pivots of the columns it owns into a global vector, and an NCCL
+  max all-reduce replicates that vector on every rank.</li>
+<li><code>getri</code> overwrites the packed LU factor with the inverse, releasing
+  factorization workspace before allocating inversion workspace. It retains
+  the native pivots until inversion completes.</li>
+<li><code>least_squares</code> overwrites the <span class="arithmatex">\(M\)</span>-row solve input in place. The native
+  backend copies its first <span class="arithmatex">\(N\)</span> rows into a separate solution buffer while still
+  in block-cyclic storage, then restores the work buffer and solution using
+  the same redistribution scratch.</li>
+<li><code>qr</code> preserves the distributed upper triangle in the <span class="arithmatex">\(R\)</span> output before
+  overwriting the donated input with reduced <span class="arithmatex">\(Q\)</span>. Both factors are then
+  reverse-redistributed.</li>
+<li><code>syevd</code> allocates a full distributed eigenvector matrix and reverses its
+  redistribution when eigenvectors are requested. Its eigenvalues-only mode
+  omits both operations.</li>
+<li><code>gesvd</code> allocates and reverse-redistributes only the requested U and Vh
+  outputs, in reduced or full form. The shared scratch buffer is sized to the
+  largest requirement among A and those outputs.</li>
+<li><code>polar</code> overwrites A with the polar factor. The optional H matrix is
+  allocated and reverse-redistributed only when requested.</li>
 </ul>
 <h2 id="python-and-native-responsibilities">Python and native responsibilities<a class="headerlink" href="#python-and-native-responsibilities" title="Permanent link">¤</a></h2>
 <p>Python is responsible for:</p>

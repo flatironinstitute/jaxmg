@@ -633,6 +633,29 @@
   
   
     <li class="md-nav__item">
+      <a href="../examples/potri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Cholesky inversion
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../examples/lu_solve/" class="md-nav__link">
         
   
@@ -662,6 +685,29 @@
   
   <span class="md-ellipsis">
     LU factorization
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/getri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    LU inversion
     
   </span>
   
@@ -917,6 +963,15 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#potri" class="md-nav__link">
+    <span class="md-ellipsis">
+      potri
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#lu_solve" class="md-nav__link">
     <span class="md-ellipsis">
       lu_solve
@@ -929,6 +984,15 @@
   <a href="#getrf" class="md-nav__link">
     <span class="md-ellipsis">
       getrf
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#getri" class="md-nav__link">
+    <span class="md-ellipsis">
+      getri
     </span>
   </a>
   
@@ -1041,6 +1105,29 @@
   
   
     <li class="md-nav__item">
+      <a href="potri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    jaxmg.potri
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="lu_solve/" class="md-nav__link">
         
   
@@ -1070,6 +1157,29 @@
   
   <span class="md-ellipsis">
     jaxmg.getrf
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="getri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    jaxmg.getri
     
   </span>
   
@@ -1462,6 +1572,15 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#potri" class="md-nav__link">
+    <span class="md-ellipsis">
+      potri
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#lu_solve" class="md-nav__link">
     <span class="md-ellipsis">
       lu_solve
@@ -1474,6 +1593,15 @@
   <a href="#getrf" class="md-nav__link">
     <span class="md-ellipsis">
       getrf
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#getri" class="md-nav__link">
+    <span class="md-ellipsis">
+      getri
     </span>
   </a>
   
@@ -1579,6 +1707,14 @@ A = L L^{\top} \;\text{(real)} \quad \text{or} \quad A = L L^{\dagger}\;\text{(c
 <p>Returns the lower-triangular factor <span class="arithmatex">\(L\)</span>.</p>
 <p><a href="potrf/"><code>potrf</code> API and usage</a></p>
 <hr />
+<h2 id="potri"><code>potri</code><a class="headerlink" href="#potri" title="Permanent link">¤</a></h2>
+<p>Multi-GPU Cholesky inversion of a symmetric or Hermitian positive-definite matrix.</p>
+<div class="arithmatex">\[
+A = L L^{\dagger}, \qquad A^{-1} = L^{-\dagger}L^{-1}.
+\]</div>
+<p>Accepts the original matrix <span class="arithmatex">\(A\)</span> and returns its full inverse.</p>
+<p><a href="potri/"><code>potri</code> API and usage</a></p>
+<hr />
 <h2 id="lu_solve"><code>lu_solve</code><a class="headerlink" href="#lu_solve" title="Permanent link">¤</a></h2>
 <p>Multi-GPU pivoted LU solver for general nonsingular matrices.</p>
 <div class="arithmatex">\[
@@ -1594,6 +1730,14 @@ P A = L U.
 <p>Returns the packed factors and the pivot indices, in the format of
 <code>jax.scipy.linalg.lu_factor</code>.</p>
 <p><a href="getrf/"><code>getrf</code> API and usage</a></p>
+<hr />
+<h2 id="getri"><code>getri</code><a class="headerlink" href="#getri" title="Permanent link">¤</a></h2>
+<p>Multi-GPU pivoted LU inversion of a general nonsingular matrix.</p>
+<div class="arithmatex">\[
+P A = L U, \qquad A^{-1} = U^{-1}L^{-1}P.
+\]</div>
+<p>Accepts the original matrix <span class="arithmatex">\(A\)</span> and returns its full inverse.</p>
+<p><a href="getri/"><code>getri</code> API and usage</a></p>
 <hr />
 <h2 id="least_squares"><code>least_squares</code><a class="headerlink" href="#least_squares" title="Permanent link">¤</a></h2>
 <p>Multi-GPU least-squares solver for overdetermined systems.</p>

@@ -687,6 +687,29 @@
   
   
     <li class="md-nav__item">
+      <a href="examples/potri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Cholesky inversion
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="examples/lu_solve/" class="md-nav__link">
         
   
@@ -716,6 +739,29 @@
   
   <span class="md-ellipsis">
     LU factorization
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="examples/getri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    LU inversion
     
   </span>
   
@@ -967,6 +1013,29 @@
   
   
     <li class="md-nav__item">
+      <a href="api/potri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    jaxmg.potri
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="api/lu_solve/" class="md-nav__link">
         
   
@@ -996,6 +1065,29 @@
   
   <span class="md-ellipsis">
     jaxmg.getrf
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="api/getri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    jaxmg.getri
     
   </span>
   
@@ -1411,12 +1503,16 @@ routines, while retaining a familiar JAX interface.</p>
 <li><a href="api/potrf/"><code>potrf</code></a>: Computes the Cholesky factor <span class="arithmatex">\(L\)</span> of an
   <span class="arithmatex">\(N \times N\)</span> symmetric or Hermitian positive-definite matrix <span class="arithmatex">\(A=LL^{\dagger}\)</span>,
   without a solve.</li>
+<li><a href="api/potri/"><code>potri</code></a>: Computes the full inverse <span class="arithmatex">\(A^{-1}\)</span> of a
+  symmetric or Hermitian positive-definite matrix through Cholesky factorization.</li>
 <li><a href="api/lu_solve/"><code>lu_solve</code></a>: Solves the system of linear equations <span class="arithmatex">\(Ax=B\)</span>,
   where <span class="arithmatex">\(A\)</span> is an <span class="arithmatex">\(N \times N\)</span> general nonsingular matrix, using a pivoted LU
   decomposition.</li>
 <li><a href="api/getrf/"><code>getrf</code></a>: Computes the pivoted LU factorization <span class="arithmatex">\(PA=LU\)</span> of
   an <span class="arithmatex">\(N \times N\)</span> matrix, returning the packed factors and pivot indices
   without a solve.</li>
+<li><a href="api/getri/"><code>getri</code></a>: Computes the full inverse <span class="arithmatex">\(A^{-1}\)</span> of a
+  general nonsingular matrix through pivoted LU factorization.</li>
 <li><a href="api/least_squares/"><code>least_squares</code></a>: Solves the overdetermined system
   <span class="arithmatex">\(\min_X\lVert AX-B\rVert_2\)</span> for an <span class="arithmatex">\(M \times N\)</span> matrix with <span class="arithmatex">\(M\geq N\)</span> using
   a distributed QR factorization.</li>
@@ -1448,9 +1544,11 @@ memory overhead.</p>
 <li><code>potrs</code>: <a href="https://docs.nvidia.com/cuda/cusolvermp/usage/functions.html#cusolvermppotrf"><code>cusolverMpPotrf</code></a>
   and <a href="https://docs.nvidia.com/cuda/cusolvermp/usage/functions.html#cusolvermppotrs"><code>cusolverMpPotrs</code></a></li>
 <li><code>potrf</code>: <a href="https://docs.nvidia.com/cuda/cusolvermp/usage/functions.html#cusolvermppotrf"><code>cusolverMpPotrf</code></a></li>
+<li><code>potri</code>: <code>cusolverMpPotrf</code> and <a href="https://docs.nvidia.com/cuda/cusolvermp/usage/functions.html#cusolvermppotri"><code>cusolverMpPotri</code></a></li>
 <li><code>lu_solve</code>: <a href="https://docs.nvidia.com/cuda/cusolvermp/usage/functions.html#cusolvermpgetrf"><code>cusolverMpGetrf</code></a>
   and <a href="https://docs.nvidia.com/cuda/cusolvermp/usage/functions.html#cusolvermpgetrs"><code>cusolverMpGetrs</code></a></li>
 <li><code>getrf</code>: <a href="https://docs.nvidia.com/cuda/cusolvermp/usage/functions.html#cusolvermpgetrf"><code>cusolverMpGetrf</code></a></li>
+<li><code>getri</code>: <code>cusolverMpGetrf</code> and <a href="https://docs.nvidia.com/cuda/cusolvermp/usage/functions.html#cusolvermpgetri"><code>cusolverMpGetri</code></a></li>
 <li><code>least_squares</code>: <a href="https://docs.nvidia.com/cuda/cusolvermp/usage/functions.html#cusolvermpgels"><code>cusolverMpGels</code></a></li>
 <li><code>qr</code>: <a href="https://docs.nvidia.com/cuda/cusolvermp/usage/functions.html#cusolvermpgeqrf"><code>cusolverMpGeqrf</code></a>
   and <a href="https://docs.nvidia.com/cuda/cusolvermp/usage/functions.html#cusolvermporgqr"><code>cusolverMpOrgqr</code></a></li>
@@ -1463,7 +1561,7 @@ memory overhead.</p>
 <blockquote>
 <p><strong>Deprecation notice:</strong> JAXMg 0.x, based on NVIDIA's deprecated cuSOLVERMg
 backend, has been superseded by JAXMg 1.0. Version 1.0 requires one Python
-process per GPU and removes <code>potri</code>; the previous API remains available with
+process per GPU; the previous API remains available with
 <code>pip install "jaxmg&lt;1"</code>. See the
 <a href="https://github.com/flatironinstitute/jaxmg/releases/tag/v0.0.9">0.0.9 release</a>
 and <a href="https://flatironinstitute.github.io/jaxmg/0.0.9/">0.0.9 documentation</a>.</p>
