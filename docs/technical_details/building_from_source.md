@@ -14,7 +14,7 @@ extension.
 
 CMake fetches a pinned Abseil release for internal status handling. Abseil and
 JAXMg's C++ symbols remain private to the backend; only the C FFI handlers are
-exported. Neither XLA nor `jaxlib` is linked into the library.
+exported. 
 
 ## Build the backend
 
