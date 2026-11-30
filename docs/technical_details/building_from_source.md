@@ -35,8 +35,18 @@ headers and writes the backend to
 `src/jaxmg/cu12/libjaxmg_xla_comm_backend.so` or the corresponding `cu13`
 directory.
 
-The default build includes the supported GPU architectures and PTX for forward
-compatibility. For a local build targeting only an H100, for example:
+The default build includes the following supported GPU architectures and PTX for forward compatibility:
+
+CUDA 12
+```text
+sm_70,sm_80,sm_90,sm_120,compute_90
+```
+
+CUDA 13
+```text
+sm_80,sm_90,sm_120,compute_90
+```
+For a local build targeting only an H100, for example:
 
 ```bash
 JAXMG_CUDA_ARCHITECTURES='90' JAXMG_BUILD_JOBS=8 ./build_native_backend.sh
