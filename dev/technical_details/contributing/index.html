@@ -1870,11 +1870,11 @@ silently replace the documentation for a released wheel.</p>
 <h2 id="release-process">Release process<a class="headerlink" href="#release-process" title="Permanent link">¤</a></h2>
 <p>This section is for maintainers.</p>
 <p>Before a final release, run <code>.github/workflows/release.yml</code> manually with a
-release candidate such as <code>1.4.2rc1</code>. The workflow builds all wheels, runs the
+release candidate such as <code>1.5.0rc1</code>. The workflow builds all wheels, runs the
 Jenkins GPU tests, and publishes to TestPyPI.</p>
 <p>After checking the TestPyPI installation, create the final tag:</p>
-<div class="highlight"><pre><span></span><code>git<span class="w"> </span>tag<span class="w"> </span>v1.4.2
-git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>v1.4.2
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>tag<span class="w"> </span>v1.5.0
+git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>v1.5.0
 </code></pre></div>
 <p>The tagged workflow repeats the build and test process, publishes to TestPyPI,
 waits for approval, then publishes to PyPI and creates the GitHub release.</p>
@@ -1882,12 +1882,13 @@ waits for approval, then publishes to PyPI and creates the GitHub release.</p>
 <code>testpypi</code> and <code>pypi</code> GitHub environments described in
 <code>.github/workflows/release.yml</code>.</p>
 <h2 id="versioning">Versioning<a class="headerlink" href="#versioning" title="Permanent link">¤</a></h2>
-<p>The development backend uses the public Collectives C FFI. It is built against
-the minimum supported <code>jaxlib</code> headers and does not link XLA C++ code. CI tests
-one compiled wheel against JAX <code>0.11.2</code>, <code>0.12.0.1</code>, and <code>0.12.1</code>; newer JAX
-versions still require validation before widening the supported range.</p>
-<p>JAXMg releases are <code>MAJOR.MINOR.PATCH</code>. Earlier minor releases tracked changes
-to the internal XLA build; the C FFI removes that source-level dependency.</p>
+<p>Since <code>1.5.0</code>, the native backend uses the public Collectives C FFI. It is
+built against the minimum supported <code>jaxlib</code> headers and does not link XLA C++
+code, so CI tests one compiled wheel against every JAX version in the supported
+range. Newer JAX versions still require validation before widening that range.</p>
+<p>JAXMg releases are <code>MAJOR.MINOR.PATCH</code>. Before <code>1.5.0</code>, minor releases tracked
+changes to the internal XLA build; the C FFI removes that source-level
+dependency.</p>
 <table>
 <thead>
 <tr>
@@ -1934,6 +1935,10 @@ to the internal XLA build; the C FFI removes that source-level dependency.</p>
 <tr>
 <td><code>1.4.0</code> to <code>1.4.2</code></td>
 <td><code>0.11.1</code>, <code>0.11.2</code>, <code>0.12.0</code>, <code>0.12.0.1</code></td>
+</tr>
+<tr>
+<td><code>1.5.0</code></td>
+<td><code>0.11.2</code>, <code>0.12.0.1</code>, <code>0.12.1</code></td>
 </tr>
 </tbody>
 </table>
