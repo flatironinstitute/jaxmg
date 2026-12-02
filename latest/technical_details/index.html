@@ -633,6 +633,29 @@
   
   
     <li class="md-nav__item">
+      <a href="../examples/potri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Cholesky inversion
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../examples/lu_solve/" class="md-nav__link">
         
   
@@ -662,6 +685,29 @@
   
   <span class="md-ellipsis">
     LU factorization
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/getri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    LU inversion
     
   </span>
   
@@ -913,6 +959,29 @@
   
   
     <li class="md-nav__item">
+      <a href="../api/potri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    jaxmg.potri
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../api/lu_solve/" class="md-nav__link">
         
   
@@ -942,6 +1011,29 @@
   
   <span class="md-ellipsis">
     jaxmg.getrf
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/getri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    jaxmg.getri
     
   </span>
   
@@ -1312,6 +1404,24 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#solver-setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      Solver setup
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#failure-handling" class="md-nav__link">
+    <span class="md-ellipsis">
+      Failure handling
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#detailed-implementation" class="md-nav__link">
     <span class="md-ellipsis">
       Detailed implementation
@@ -1492,6 +1602,24 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#solver-setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      Solver setup
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#failure-handling" class="md-nav__link">
+    <span class="md-ellipsis">
+      Failure handling
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#detailed-implementation" class="md-nav__link">
     <span class="md-ellipsis">
       Detailed implementation
@@ -1578,34 +1706,47 @@ allocate a second full local matrix.</p>
 <p><a href="../_static/memory_distribution/block_cyclic_redistribution.svg"><img alt="Three stages of the two-dimensional block-cyclic redistribution over a two-by-four GPU process grid." class="memory-distribution-image" src="../_static/memory_distribution/block_cyclic_redistribution.svg" /></a></p>
 <p><a href="memory_distribution/#stage-3-2d-block-cyclic-redistribution">2D block-cyclic details</a></p>
 <h2 id="solver-workflows">Solver workflows<a class="headerlink" href="#solver-workflows" title="Permanent link">¤</a></h2>
-<p>The redistribution stages are shared by all public routines:</p>
+<p>The routines share the forward redistribution stages and then execute the
+following cuSOLVERMp calls:</p>
 <ul>
-<li><code>potrs</code> calls <code>cusolverMpPotrf</code> followed by <code>cusolverMpPotrs</code>. When requested,
-  it reads the distributed factor diagonal and performs a one-scalar NCCL
-  all-reduce to return <code>log(det(A))</code>.</li>
-<li><code>potrf</code> calls <code>cusolverMpPotrf</code> only, zeros the strict upper triangle of the
-  distributed factor, and restores <span class="arithmatex">\(L\)</span> in place of the donated A.</li>
-<li><code>lu_solve</code> calls <code>cusolverMpGetrf</code> followed by <code>cusolverMpGetrs</code> and manages
-  the distributed pivot allocation.</li>
-<li><code>getrf</code> calls <code>cusolverMpGetrf</code> only, restores the packed LU factor in place
-  of the donated A, and gathers the distributed pivots into one replicated
-  vector with an NCCL max all-reduce.</li>
-<li><code>least_squares</code> calls <code>cusolverMpGels</code> for overdetermined rectangular systems
-  and restores the solution from the overwritten solve-input buffer.</li>
-<li><code>qr</code> calls <code>cusolverMpGeqrf</code>, preserves the upper-triangular factor, and then
-  calls <code>cusolverMpOrgqr</code> to form the reduced orthonormal factor.</li>
-<li><code>syevd</code> calls <code>cusolverMpSyevd</code> and materializes distributed eigenvalues plus
-  eigenvectors when requested.</li>
-<li><code>gesvd</code> calls <code>cusolverMpGesvd</code> for rectangular matrices and restores only
-  the requested U and Vh outputs. Its shared scratch allocation is sized to the
-  largest redistribution requirement among A and those requested outputs.</li>
-<li><code>polar</code> calls <code>cusolverMpPolar</code> for tall or square matrices. The donated A
-  allocation is overwritten by the polar factor, and the optional H output is
-  allocated and restored only when requested.</li>
+<li><code>potrs</code> calls <code>cusolverMpPotrf</code> followed by <code>cusolverMpPotrs</code>, optionally
+  extracting <code>log(det(A))</code> from the same factorization.</li>
+<li><code>potrf</code> calls <code>cusolverMpPotrf</code> to return the lower Cholesky factor.</li>
+<li><code>potri</code> calls <code>cusolverMpPotrf</code> followed by <code>cusolverMpPotri</code>.</li>
+<li><code>lu_solve</code> calls <code>cusolverMpGetrf</code> followed by <code>cusolverMpGetrs</code>.</li>
+<li><code>getrf</code> calls <code>cusolverMpGetrf</code> to return the packed LU factor and pivots.</li>
+<li><code>getri</code> calls <code>cusolverMpGetrf</code> followed by <code>cusolverMpGetri</code>.</li>
+<li><code>least_squares</code> calls <code>cusolverMpGels</code> for tall or square systems.</li>
+<li><code>qr</code> calls <code>cusolverMpGeqrf</code> followed by <code>cusolverMpOrgqr</code> to form reduced Q.</li>
+<li><code>syevd</code> calls <code>cusolverMpSyevd</code> for eigenvalues and optional eigenvectors.</li>
+<li><code>gesvd</code> calls <code>cusolverMpGesvd</code>, with U and Vh selected independently.</li>
+<li><code>polar</code> calls <code>cusolverMpPolar</code> for the polar factor and optional H.</li>
 </ul>
+<p>Buffer reuse and output restoration are described in
+<a href="memory_distribution/#solver-specific-native-work">Solver-specific native work</a>.</p>
+<h2 id="solver-setup">Solver setup<a class="headerlink" href="#solver-setup" title="Permanent link">¤</a></h2>
 <p>Each Python process owns one GPU and contributes one rank to the XLA/NCCL and
 cuSOLVERMp communicators. See <a href="../examples/execution/">Distributed execution</a>
 for the required launch model.</p>
+<p>To avoid repeated initialization, routines share one cached cuSOLVERMp handle
+per GPU and grids keyed by NCCL communicator handle, process-grid shape, and
+mapping. Calls sharing a handle are serialized until their CUDA work completes;
+matrix descriptors and explicit solver workspaces remain local to each call.</p>
+<p>The public Collectives FFI has no communicator-retirement callback. Cached
+handles and grids are therefore retained until process exit, without running
+collective destructors during shutdown. Changing matrix sizes does not add
+cache entries, but using new communicators or process grids does. Restart
+distributed clients in fresh worker processes: the cache cannot detect a new
+communicator reusing an old handle address.
+Set <code>JAXMG_CUSOLVERMP_CACHE=0</code> before starting every process
+to disable reuse for timing comparisons or debugging.</p>
+<h2 id="failure-handling">Failure handling<a class="headerlink" href="#failure-handling" title="Permanent link">¤</a></h2>
+<p>Numerical failures return NaN results and a nonzero solver status. Fatal handle
+or grid setup failures, and grid-destruction failures, instead terminate the
+affected process to avoid further unsafe collective operations. Peer shutdown
+depends on JAX's failure detection and the launcher.</p>
+<p>A setup failure makes the cached context unusable. Restart the distributed
+job after a fatal failure.</p>
 <h2 id="detailed-implementation">Detailed implementation<a class="headerlink" href="#detailed-implementation" title="Permanent link">¤</a></h2>
 <p><a href="memory_distribution/">Memory distribution</a> gives the complete diagrams,
 layout definitions, dependency waves, permutation cycles, reverse path, and

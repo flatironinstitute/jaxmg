@@ -15,7 +15,7 @@
         <link rel="canonical" href="https://flatironinstitute.github.io/jaxmg/latest/examples/least_squares/">
       
       
-        <link rel="prev" href="../getrf/">
+        <link rel="prev" href="../getri/">
       
       
         <link rel="next" href="../qr/">
@@ -638,6 +638,29 @@
   
   
     <li class="md-nav__item">
+      <a href="../potri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Cholesky inversion
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../lu_solve/" class="md-nav__link">
         
   
@@ -667,6 +690,29 @@
   
   <span class="md-ellipsis">
     LU factorization
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    LU inversion
     
   </span>
   
@@ -1020,6 +1066,29 @@
   
   
     <li class="md-nav__item">
+      <a href="../../api/potri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    jaxmg.potri
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../api/lu_solve/" class="md-nav__link">
         
   
@@ -1049,6 +1118,29 @@
   
   <span class="md-ellipsis">
     jaxmg.getrf
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/getri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    jaxmg.getri
     
   </span>
   
@@ -1555,8 +1647,8 @@ evenly divisible by the process grid and tile size.</p>
     <span class="nb">print</span><span class="p">(</span><span class="n">correct</span><span class="p">)</span>
 </code></pre></div>
 <p>A matrix solve input of shape <code>(M, K)</code> returns a solution of shape <code>(N, K)</code>.
-Each process-grid column must own at least one block-cyclic tile of the solve
-input, so a vector solve input requires a process grid with one column.</p>
+A vector solve input can be used with either a one- or two-dimensional
+process grid; its solution retains the input vector's sharding.</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <p>The public wrapper donates <code>a</code> and <code>b</code> to the compiled solve. Do not use

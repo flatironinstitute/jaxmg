@@ -631,6 +631,29 @@
   
   
     <li class="md-nav__item">
+      <a href="../../examples/potri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Cholesky inversion
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../examples/lu_solve/" class="md-nav__link">
         
   
@@ -660,6 +683,29 @@
   
   <span class="md-ellipsis">
     LU factorization
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/getri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    LU inversion
     
   </span>
   
@@ -911,6 +957,29 @@
   
   
     <li class="md-nav__item">
+      <a href="../../api/potri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    jaxmg.potri
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../api/lu_solve/" class="md-nav__link">
         
   
@@ -940,6 +1009,29 @@
   
   <span class="md-ellipsis">
     jaxmg.getrf
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/getri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    jaxmg.getri
     
   </span>
   
@@ -1662,7 +1754,7 @@ pytest instead.</p>
 <li><code>docs/</code> for user guides, examples, and technical documentation;</li>
 <li><code>.github/</code>, <code>.jenkins/</code>, and <code>pyproject.toml</code> for building and packaging.</li>
 </ul>
-<p>Changes under <code>src/cuda/</code>, <code>bazel/</code>, or <code>build_native_backend.sh</code> require a
+<p>Changes under <code>src/cuda/</code>, <code>CMakeLists.txt</code>, or <code>build_native_backend.sh</code> require a
 native rebuild. Follow
 <a href="https://flatironinstitute.github.io/jaxmg/latest/technical_details/building_from_source/">Building the native backend</a>
 before running the GPU tests.</p>
@@ -1778,11 +1870,11 @@ silently replace the documentation for a released wheel.</p>
 <h2 id="release-process">Release process<a class="headerlink" href="#release-process" title="Permanent link">¤</a></h2>
 <p>This section is for maintainers.</p>
 <p>Before a final release, run <code>.github/workflows/release.yml</code> manually with a
-release candidate such as <code>1.4.2rc1</code>. The workflow builds all wheels, runs the
+release candidate such as <code>1.5.0rc1</code>. The workflow builds all wheels, runs the
 Jenkins GPU tests, and publishes to TestPyPI.</p>
 <p>After checking the TestPyPI installation, create the final tag:</p>
-<div class="highlight"><pre><span></span><code>git<span class="w"> </span>tag<span class="w"> </span>v1.4.2
-git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>v1.4.2
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>tag<span class="w"> </span>v1.5.0
+git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>v1.5.0
 </code></pre></div>
 <p>The tagged workflow repeats the build and test process, publishes to TestPyPI,
 waits for approval, then publishes to PyPI and creates the GitHub release.</p>
@@ -1790,8 +1882,13 @@ waits for approval, then publishes to PyPI and creates the GitHub release.</p>
 <code>testpypi</code> and <code>pypi</code> GitHub environments described in
 <code>.github/workflows/release.yml</code>.</p>
 <h2 id="versioning">Versioning<a class="headerlink" href="#versioning" title="Permanent link">¤</a></h2>
-<p>To ensure compatibility with JAX, we compile the the native backend of JAXMg against the exact internal XLA revision that JAX is build against. This backend changes with each JAX release, so we have rebuild even when there are no source code changes to JAXMg. This forces us to follow JAX' release schedule.</p>
-<p>JAXMg releases are <code>MAJOR.MINOR.PATCH</code>, where the minor number tracks JAX.</p>
+<p>Since <code>1.5.0</code>, the native backend uses the public Collectives C FFI. It is
+built against the minimum supported <code>jaxlib</code> headers and does not link XLA C++
+code, so CI tests one compiled wheel against every JAX version in the supported
+range. Newer JAX versions still require validation before widening that range.</p>
+<p>JAXMg releases are <code>MAJOR.MINOR.PATCH</code>. Before <code>1.5.0</code>, minor releases tracked
+changes to the internal XLA build; the C FFI removes that source-level
+dependency.</p>
 <table>
 <thead>
 <tr>
@@ -1806,7 +1903,7 @@ waits for approval, then publishes to PyPI and creates the GitHub release.</p>
 </tr>
 <tr>
 <td><code>MINOR</code></td>
-<td>One per <code>JAX_GIT_TAG</code> bump, i.e. a rebuild against a new JAX.</td>
+<td>A new backend/API baseline or functionality.</td>
 </tr>
 <tr>
 <td><code>PATCH</code></td>
@@ -1839,13 +1936,15 @@ waits for approval, then publishes to PyPI and creates the GitHub release.</p>
 <td><code>1.4.0</code> to <code>1.4.2</code></td>
 <td><code>0.11.1</code>, <code>0.11.2</code>, <code>0.12.0</code>, <code>0.12.0.1</code></td>
 </tr>
+<tr>
+<td><code>1.5.0</code></td>
+<td><code>0.11.2</code>, <code>0.12.0.1</code>, <code>0.12.1</code></td>
+</tr>
 </tbody>
 </table>
 <p>Each JAXMg release must declare the JAX versions validated against its native
-backend in <code>pyproject.toml</code>, for example <code>jax&gt;=0.11.1,&lt;0.11.3</code>.</p>
-<blockquote>
-<p>The <code>JAX_IFRT_VERSION_NUMBER</code> tracks changes to the distributed runtime interface, and can be used as a guide to investigate breaking changes in the XLA backend.</p>
-</blockquote>
+backend in <code>pyproject.toml</code>. Keep the minimum FFI header version in
+<code>build-wheels.yml</code> aligned with the lower bound.</p>
 <h3 id="new-jax-releases">New JAX releases<a class="headerlink" href="#new-jax-releases" title="Permanent link">¤</a></h3>
 <p>A new JAX release does not always need a rebuild: the existing backend may
 still work with it. <code>.github/jax-compat/latest_tested.txt</code> pins the newest
@@ -1854,7 +1953,7 @@ runs <code>.github/workflows/jax-compat.yml</code>, which:</p>
 <ol>
 <li>lists every JAX release between the current <code>pyproject.toml</code> range and the
    new pin;</li>
-<li>takes the latest <code>ci.yml</code> wheel built from the same <code>JAX_GIT_TAG</code>, or builds
+<li>takes the latest <code>ci.yml</code> wheel built from identical package sources and build inputs, or builds
    one if those artifacts have expired;</li>
 <li>runs the Jenkins A100 suite once per version, with that exact JAX installed;</li>
 <li>
@@ -1866,12 +1965,12 @@ runs <code>.github/workflows/jax-compat.yml</code>, which:</p>
   add the new JAX to the compatibility tables (README.md, <code>docs/install.md</code> and
   above) as part of that release.</p>
 </li>
-<li><strong>Red:</strong> close the PR (Dependabot then skips that release) and rebuild: bump
-  <code>JAX_GIT_TAG</code>, the <code>pyproject.toml</code> range and <code>latest_tested.txt</code> together,
-  as a new MINOR release.</li>
+<li><strong>Red:</strong> investigate the failing API or numerical contract before changing
+  the supported range. A rebuild alone need not resolve the failure.</li>
 </ol>
 <p>To test a version by hand, run the <code>JAX compatibility</code> workflow with
-<code>jax_version</code> set.</p>
+<code>jax_version</code> set. Set it to <code>all</code> to re-test every JAX the <code>pyproject.toml</code>
+range admits, for example after changing the native backend.</p>
 
 
 

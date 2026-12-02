@@ -84,7 +84,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#building-the-native-backend" class="md-skip">
+        <a href="#building-from-source" class="md-skip">
           Skip to content
         </a>
       
@@ -633,6 +633,29 @@
   
   
     <li class="md-nav__item">
+      <a href="../../examples/potri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Cholesky inversion
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../examples/lu_solve/" class="md-nav__link">
         
   
@@ -662,6 +685,29 @@
   
   <span class="md-ellipsis">
     LU factorization
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/getri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    LU inversion
     
   </span>
   
@@ -913,6 +959,29 @@
   
   
     <li class="md-nav__item">
+      <a href="../../api/potri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    jaxmg.potri
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../api/lu_solve/" class="md-nav__link">
         
   
@@ -942,6 +1011,29 @@
   
   <span class="md-ellipsis">
     jaxmg.getrf
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/getri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    jaxmg.getri
     
   </span>
   
@@ -1298,15 +1390,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#why-a-separate-native-build-is-needed" class="md-nav__link">
-    <span class="md-ellipsis">
-      Why a separate native build is needed
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#requirements" class="md-nav__link">
     <span class="md-ellipsis">
       Requirements
@@ -1316,36 +1399,51 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#1-start-the-jax-build-container" class="md-nav__link">
+  <a href="#build-the-backend" class="md-nav__link">
     <span class="md-ellipsis">
-      1. Start the JAX build container
+      Build the backend
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Build the backend">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#docker" class="md-nav__link">
+    <span class="md-ellipsis">
+      Docker
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#custom" class="md-nav__link">
+    <span class="md-ellipsis">
+      Custom
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cuda-architectures" class="md-nav__link">
+    <span class="md-ellipsis">
+      CUDA architectures
     </span>
   </a>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-copy-the-jaxmg-build-inputs" class="md-nav__link">
+  <a href="#package-and-test" class="md-nav__link">
     <span class="md-ellipsis">
-      2. Copy the JAXMg build inputs
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#3-compile" class="md-nav__link">
-    <span class="md-ellipsis">
-      3. Compile
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#4-install-and-test" class="md-nav__link">
-    <span class="md-ellipsis">
-      4. Install and test
+      Package and test
     </span>
   </a>
   
@@ -1417,15 +1515,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#why-a-separate-native-build-is-needed" class="md-nav__link">
-    <span class="md-ellipsis">
-      Why a separate native build is needed
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#requirements" class="md-nav__link">
     <span class="md-ellipsis">
       Requirements
@@ -1435,36 +1524,51 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#1-start-the-jax-build-container" class="md-nav__link">
+  <a href="#build-the-backend" class="md-nav__link">
     <span class="md-ellipsis">
-      1. Start the JAX build container
+      Build the backend
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Build the backend">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#docker" class="md-nav__link">
+    <span class="md-ellipsis">
+      Docker
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#custom" class="md-nav__link">
+    <span class="md-ellipsis">
+      Custom
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cuda-architectures" class="md-nav__link">
+    <span class="md-ellipsis">
+      CUDA architectures
     </span>
   </a>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-copy-the-jaxmg-build-inputs" class="md-nav__link">
+  <a href="#package-and-test" class="md-nav__link">
     <span class="md-ellipsis">
-      2. Copy the JAXMg build inputs
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#3-compile" class="md-nav__link">
-    <span class="md-ellipsis">
-      3. Compile
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#4-install-and-test" class="md-nav__link">
-    <span class="md-ellipsis">
-      4. Install and test
+      Package and test
     </span>
   </a>
   
@@ -1486,117 +1590,95 @@
 
 
 
-<h1 id="building-the-native-backend">Building the Native Backend<a class="headerlink" href="#building-the-native-backend" title="Permanent link">¤</a></h1>
-<p>Most users should install a prebuilt wheel from the
-<a href="../../install/">Installation</a> page. Build from source when changing the
-C++/CUDA backend, updating JAX or CUDA, or targeting a platform not covered by
-the release wheels.</p>
-<h2 id="why-a-separate-native-build-is-needed">Why a separate native build is needed<a class="headerlink" href="#why-a-separate-native-build-is-needed" title="Permanent link">¤</a></h2>
-<p>JAXMg uses internal XLA C++ interfaces for FFI and GPU communicator access.
-These interfaces are available through Bazel's <code>@xla</code> repository inside the
-matching JAX source tree; they are not distributed as a standalone library.</p>
-<p>The build therefore combines:</p>
-<ul>
-<li>the JAXMg C++/CUDA sources;</li>
-<li>the JAX <code>0.11.1</code> checkout and its pinned XLA revision;</li>
-<li>the selected CUDA and cuSOLVERMp dependencies.</li>
-</ul>
-<p>The result is <code>libjaxmg_xla_comm_backend.so</code>, installed under
-<code>src/jaxmg/cu12/</code> or <code>src/jaxmg/cu13/</code>.</p>
-<div class="highlight"><pre><span></span><code>JAXMg sources + JAX/XLA checkout + cuSOLVERMp
-                        |
-                        v
-               pinned Bazel/CUDA build
-                        |
-                        v
-        src/jaxmg/cuXX/libjaxmg_xla_comm_backend.so
-</code></pre></div>
+<h1 id="building-from-source">Building from source<a class="headerlink" href="#building-from-source" title="Permanent link">¤</a></h1>
+<p>The native backend is built with CMake against the public FFI headers shipped
+with <code>jaxlib</code>. It borrows XLA's NCCL communicator through the Collectives C
+extension.</p>
 <h2 id="requirements">Requirements<a class="headerlink" href="#requirements" title="Permanent link">¤</a></h2>
-<p>You need Linux on <code>x86_64</code> or <code>aarch64</code>, Git, a Docker-compatible container
-runtime, and enough storage for the JAX checkout and Bazel cache.</p>
-<p>CUDA 12 builds support:</p>
-<div class="highlight"><pre><span></span><code>sm_70,sm_80,sm_90,sm_120,compute_90
+<ul>
+<li>Linux on <code>x86_64</code> or <code>aarch64</code>;</li>
+<li>Docker
+OR</li>
+<li>Python 3.12 or later;</li>
+<li>a CUDA 12.9 or CUDA 13 development toolkit, including <code>nvcc</code>;</li>
+<li>CMake 3.26 or later, Ninja, Git, and a C++17 compiler;</li>
+<li>the matching cuSOLVERMp and NCCL development headers and libraries.</li>
+</ul>
+<p>CMake fetches a pinned Abseil release for internal status handling.</p>
+<h2 id="build-the-backend">Build the backend<a class="headerlink" href="#build-the-backend" title="Permanent link">¤</a></h2>
+<h3 id="docker">Docker<a class="headerlink" href="#docker" title="Permanent link">¤</a></h3>
+<p>The backend can be built inside NVIDIA's CUDA development images, the same
+images CI uses for the release wheels, so no local CUDA toolkit is needed. Run
+the command from the root of the JAXMg repository. It writes the backend into
+<code>src/jaxmg/cu12/</code> or <code>src/jaxmg/cu13/</code> in your checkout; the Python environment
+and the CMake build tree stay inside the container. No GPU is needed.</p>
+<p>CUDA 12:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">"</span>:/jaxmg<span class="w"> </span>-w<span class="w"> </span>/jaxmg<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>nvidia/cuda:12.9.1-devel-rockylinux8<span class="w"> </span>bash<span class="w"> </span>-euc<span class="w"> </span><span class="s1">'</span>
+<span class="s1">    dnf install -y git python3.12</span>
+<span class="s1">    python3.12 -m venv /opt/venv</span>
+<span class="s1">    source /opt/venv/bin/activate</span>
+<span class="s1">    pip install cmake ninja "jax==0.11.2" \</span>
+<span class="s1">      "nvidia-cusolvermp-cu12==0.10.0.27368" "nvidia-nccl-cu12==2.32.6"</span>
+<span class="s1">    JAXMG_BUILD_DIR=/tmp/build ./build_native_backend.sh</span>
+<span class="s1">  '</span>
 </code></pre></div>
-<p>CUDA 13 builds omit Volta:</p>
+<p>CUDA 13:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">"</span>:/jaxmg<span class="w"> </span>-w<span class="w"> </span>/jaxmg<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>nvidia/cuda:13.0.2-devel-rockylinux8<span class="w"> </span>bash<span class="w"> </span>-euc<span class="w"> </span><span class="s1">'</span>
+<span class="s1">    dnf install -y git python3.12</span>
+<span class="s1">    python3.12 -m venv /opt/venv</span>
+<span class="s1">    source /opt/venv/bin/activate</span>
+<span class="s1">    pip install cmake ninja "jax==0.11.2" \</span>
+<span class="s1">      "nvidia-cusolvermp-cu13==0.10.0.27368" "nvidia-nccl-cu13==2.32.6"</span>
+<span class="s1">    JAXMG_BUILD_DIR=/tmp/build ./build_native_backend.sh</span>
+<span class="s1">  '</span>
+</code></pre></div>
+<h3 id="custom">Custom<a class="headerlink" href="#custom" title="Permanent link">¤</a></h3>
+<p>From the JAXMg repository, prepare a Python environment and install the
+minimum supported FFI headers and the dependencies for your CUDA version.
+Point <code>CUDA_HOME</code> at a matching CUDA toolkit; if it is unset, the script uses <code>CUDA_ROOT</code> and then <code>/usr/local/cuda</code>.</p>
+<p><div class="highlight"><pre><span></span><code>python3.12<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
+<span class="nb">source</span><span class="w"> </span>.venv/bin/activate
+</code></pre></div>
+Then for CUDA 12:</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>cmake<span class="w"> </span>ninja<span class="w"> </span><span class="s1">'jax==0.11.2'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s1">'nvidia-cusolvermp-cu12==0.10.0.27368'</span><span class="w"> </span><span class="s1">'nvidia-nccl-cu12==2.32.6'</span>
+<span class="nv">CUDA_HOME</span><span class="o">=</span>/path/to/cuda-12.9<span class="w"> </span>./build_native_backend.sh
+</code></pre></div>
+<p>For CUDA 13:</p>
+<p><div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>cmake<span class="w"> </span>ninja<span class="w"> </span><span class="s1">'jax==0.11.2'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s1">'nvidia-cusolvermp-cu13==0.10.0.27368'</span><span class="w"> </span><span class="s1">'nvidia-nccl-cu13==2.32.6'</span>
+<span class="nv">CUDA_HOME</span><span class="o">=</span>/path/to/cuda-13<span class="w"> </span>./build_native_backend.sh
+</code></pre></div>
+The script discovers the installed FFI and NVIDIA wheel
+headers and writes the backend to
+<code>src/jaxmg/cu12/libjaxmg_xla_comm_backend.so</code> or the corresponding <code>cu13</code>
+directory.</p>
+<h2 id="cuda-architectures">CUDA architectures<a class="headerlink" href="#cuda-architectures" title="Permanent link">¤</a></h2>
+<p>The default build includes the following supported GPU architectures and PTX for forward compatibility:</p>
+<p>CUDA 12
+<div class="highlight"><pre><span></span><code>sm_70,sm_80,sm_90,sm_120,compute_90
+</code></pre></div></p>
+<p>CUDA 13
 <div class="highlight"><pre><span></span><code>sm_80,sm_90,sm_120,compute_90
 </code></pre></div>
-<h2 id="1-start-the-jax-build-container">1. Start the JAX build container<a class="headerlink" href="#1-start-the-jax-build-container" title="Permanent link">¤</a></h2>
-<p>Clone the JAX version pinned by JAXMg and start its CI container:</p>
-<div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>--branch<span class="w"> </span>jax-v0.11.1<span class="w"> </span>https://github.com/jax-ml/jax.git
-<span class="nb">cd</span><span class="w"> </span>jax
-./ci/utilities/run_docker_container.sh
+For a local build targeting only an H100, for example:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">JAXMG_CUDA_ARCHITECTURES</span><span class="o">=</span><span class="s1">'90'</span><span class="w"> </span><span class="nv">JAXMG_BUILD_JOBS</span><span class="o">=</span><span class="m">8</span><span class="w"> </span>./build_native_backend.sh
 </code></pre></div>
-<p>Configure the workspace for the CUDA major version being built:</p>
-<div class="highlight"><pre><span></span><code><span class="nv">CUDA_MAJOR</span><span class="o">=</span><span class="m">12</span>
-docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-e<span class="w"> </span><span class="nv">JAXCI_CUDA_VERSION</span><span class="o">=</span><span class="s2">"</span><span class="nv">$CUDA_MAJOR</span><span class="s2">"</span><span class="w"> </span>jax<span class="w"> </span>bash<span class="w"> </span>-lc<span class="w"> </span><span class="s1">'</span>
-<span class="s1">  source ci/envs/default.env</span>
-<span class="s1">  source ci/utilities/setup_build_environment.sh</span>
-<span class="s1">  arch=$(uname -m)</span>
-<span class="s1">  python build/build.py build \</span>
-<span class="s1">    --wheels=jax-cuda-plugin \</span>
-<span class="s1">    --configure_only \</span>
-<span class="s1">    --bazel_options=--config="ci_linux_${arch}_cuda${JAXCI_CUDA_VERSION}" \</span>
-<span class="s1">    --python_version="${JAXCI_HERMETIC_PYTHON_VERSION}" \</span>
-<span class="s1">    --cuda_major_version="${JAXCI_CUDA_VERSION}" \</span>
-<span class="s1">    --output_path="${JAXCI_OUTPUT_DIR}"'</span>
+<p>In the Docker commands, set these variables on the <code>./build_native_backend.sh</code> line instead.</p>
+<h2 id="package-and-test">Package and test<a class="headerlink" href="#package-and-test" title="Permanent link">¤</a></h2>
+<p>Install the source checkout after building the backend:</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s1">'.[cuda12]'</span>
 </code></pre></div>
-<p>Use <code>CUDA_MAJOR=13</code> when building the CUDA 13 backend.</p>
-<h2 id="2-copy-the-jaxmg-build-inputs">2. Copy the JAXMg build inputs<a class="headerlink" href="#2-copy-the-jaxmg-build-inputs" title="Permanent link">¤</a></h2>
-<p>The container mounts the JAX checkout at <code>/jax</code>. Copy JAXMg into that checkout
-so Bazel can compile it alongside <code>@xla</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="nv">JAXMG</span><span class="o">=</span>/absolute/path/to/jaxmg
-<span class="nv">JAXCO</span><span class="o">=</span>/absolute/path/to/jax
-
-mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$JAXCO</span><span class="s2">/jaxmg"</span>
-cp<span class="w"> </span>-r<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span><span class="s2">"</span><span class="nv">$JAXMG</span><span class="s2">"</span>/src<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span><span class="s2">"</span><span class="nv">$JAXMG</span><span class="s2">"</span>/bazel<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span><span class="s2">"</span><span class="nv">$JAXMG</span><span class="s2">"</span>/build_native_backend.sh<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span><span class="s2">"</span><span class="nv">$JAXMG</span><span class="s2">"</span>/pyproject.toml<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span><span class="s2">"</span><span class="nv">$JAXMG</span><span class="s2">"</span>/setup.py<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span><span class="s2">"</span><span class="nv">$JAXCO</span><span class="s2">/jaxmg/"</span>
+<p>The cache and FFI contract tests use fake library calls and run without a GPU:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">JAXMG_RUN_NATIVE_TESTS</span><span class="o">=</span>ON<span class="w"> </span>./build_native_backend.sh
 </code></pre></div>
-<h2 id="3-compile">3. Compile<a class="headerlink" href="#3-compile" title="Permanent link">¤</a></h2>
-<p>Choose the values for the backend:</p>
-<div class="highlight"><pre><span></span><code><span class="nv">CUDA_MAJOR</span><span class="o">=</span><span class="m">12</span>
-<span class="nv">CUSOLVERMP_PACKAGE</span><span class="o">=</span>nvidia-cusolvermp-cu12<span class="o">==</span><span class="m">0</span>.9.1.9318.post1
-<span class="nv">CAPABILITIES</span><span class="o">=</span>sm_70,sm_80,sm_90,sm_120,compute_90
-</code></pre></div>
-<p>Then run:</p>
-<div class="highlight"><pre><span></span><code>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>-e<span class="w"> </span>CUDA_MAJOR<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>-e<span class="w"> </span>CUSOLVERMP_PACKAGE<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>-e<span class="w"> </span>CAPABILITIES<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>jax<span class="w"> </span>bash<span class="w"> </span>-lc<span class="w"> </span><span class="s1">'</span>
-<span class="s1">    python -m pip install "$CUSOLVERMP_PACKAGE"</span>
-<span class="s1">    JAX_SRC=/jax \</span>
-<span class="s1">    JAXMG_ROOT=/jax/jaxmg \</span>
-<span class="s1">    CUDA_MAJOR="$CUDA_MAJOR" \</span>
-<span class="s1">    JAXMG_XLA_CUDA_COMPUTE_CAPABILITIES="$CAPABILITIES" \</span>
-<span class="s1">    JAXMG_XLA_BAZEL_JOBS=$(nproc) \</span>
-<span class="s1">    /jax/jaxmg/build_native_backend.sh'</span>
-</code></pre></div>
-<p>For CUDA 13, use:</p>
-<div class="highlight"><pre><span></span><code><span class="nv">CUDA_MAJOR</span><span class="o">=</span><span class="m">13</span>
-<span class="nv">CUSOLVERMP_PACKAGE</span><span class="o">=</span>nvidia-cusolvermp-cu13<span class="o">==</span><span class="m">0</span>.9.1.9318.post1
-<span class="nv">CAPABILITIES</span><span class="o">=</span>sm_80,sm_90,sm_120,compute_90
-</code></pre></div>
-<p>The script discovers cuSOLVERMp, stages the Bazel package, compiles the shared
-library, and installs it under <code>/jax/jaxmg/src/jaxmg/cuXX/</code>.</p>
-<p>Copy the result back to the original checkout:</p>
-<div class="highlight"><pre><span></span><code>cp<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span><span class="s2">"</span><span class="nv">$JAXCO</span><span class="s2">/jaxmg/src/jaxmg/cu</span><span class="si">${</span><span class="nv">CUDA_MAJOR</span><span class="si">}</span><span class="s2">/libjaxmg_xla_comm_backend.so"</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span><span class="s2">"</span><span class="nv">$JAXMG</span><span class="s2">/src/jaxmg/cu</span><span class="si">${</span><span class="nv">CUDA_MAJOR</span><span class="si">}</span><span class="s2">/"</span>
-</code></pre></div>
-<h2 id="4-install-and-test">4. Install and test<a class="headerlink" href="#4-install-and-test" title="Permanent link">¤</a></h2>
-<p>Install the source tree with the matching runtime extra:</p>
-<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span><span class="s2">"</span><span class="nv">$JAXMG</span><span class="s2">"</span>
-python<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
-.venv/bin/python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[cuda12]"</span>
-</code></pre></div>
-<p>Run the <a href="../../examples/potrs/">Cholesky example</a> to verify a solver call. Native
-contributors should then run the GPU smoke suite described in
-<a href="../contributing/">Contributing</a>.</p>
+<p>Numerical validation still requires GPUs. GitHub Actions builds both CUDA
+backends and packages them into one Python-independent wheel per architecture;
+Jenkins tests the same x86_64 wheel with the supported JAX runtimes. See
+<a href="https://github.com/flatironinstitute/jaxmg/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>
+for the test and release workflows.</p>
 
 
 

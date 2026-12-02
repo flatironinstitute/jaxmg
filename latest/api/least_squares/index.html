@@ -15,7 +15,7 @@
         <link rel="canonical" href="https://flatironinstitute.github.io/jaxmg/latest/api/least_squares/">
       
       
-        <link rel="prev" href="../getrf/">
+        <link rel="prev" href="../getri/">
       
       
         <link rel="next" href="../qr/">
@@ -633,6 +633,29 @@
   
   
     <li class="md-nav__item">
+      <a href="../../examples/potri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Cholesky inversion
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../examples/lu_solve/" class="md-nav__link">
         
   
@@ -662,6 +685,29 @@
   
   <span class="md-ellipsis">
     LU factorization
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/getri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    LU inversion
     
   </span>
   
@@ -918,6 +964,29 @@
   
   
     <li class="md-nav__item">
+      <a href="../potri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    jaxmg.potri
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../lu_solve/" class="md-nav__link">
         
   
@@ -947,6 +1016,29 @@
   
   <span class="md-ellipsis">
     jaxmg.getrf
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getri/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    jaxmg.getri
     
   </span>
   
@@ -1441,8 +1533,10 @@ X = \underset{X}{\operatorname{argmin}}\;\lVert A X-B\rVert_2,
 \]</div>
 <p>The solve input <span class="arithmatex">\(B\)</span> may be a vector or a matrix containing multiple columns.
 The returned solution has shape <code>(N,)</code> or <code>(N, K)</code>, respectively.
-Each process-grid column must own at least one block-cyclic tile of <span class="arithmatex">\(B\)</span>; a
-vector input therefore requires a process grid with one column.</p>
+The RHS may have replicated or distributed columns. On grids with multiple
+process columns, cuSOLVERMp requires <span class="arithmatex">\(B\)</span> to span at least as many column tiles
+as <span class="arithmatex">\(A\)</span>. Use a one-column process grid for a vector or a small number of RHS
+columns; routing padding does not change this requirement.</p>
 <p>Use <code>least_squares</code> for a direct solve. Use <code>least_squares_jit_ctx</code> when
 the solve is part of a larger caller-owned <code>jax.jit</code>. Since cuSOLVERMp
 overwrites both distributed inputs, the context interface returns <code>a_work</code> and
@@ -1464,8 +1558,9 @@ overwrites both distributed inputs, the context interface returns <code>a_work</
 <p>The current implementation supports overdetermined or square systems with
 <code>M &gt;= N</code>. For <code>A</code> of shape <code>(M, N)</code> and <code>B</code> of shape <code>(M, K)</code>,
 the returned solution has shape <code>(N, K)</code>. A rank-1 <code>B</code> is accepted and
-produces a rank-1 solution. Every process-grid column must own at least one
-block-cyclic tile of <code>B</code>.</p>
+produces a rank-1 solution. On grids with more than one process column,
+<code>B</code> must span at least as many column tiles as <code>A</code>. Use a one-column
+process grid for a vector or a small number of right-hand sides.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -1968,8 +2063,7 @@ The previous global-array context interface is now named <code>least_squares_jit
         <p>Solve a least-squares system inside a caller's <code>jax.shard_map</code>.</p>
 <p>A follows <code>matrix_specs</code>; B shares its row sharding and may have
 distributed or replicated columns. Replicated copies become duplicate
-right-hand sides in one distributed QR solve, not separate factorizations.
-Every process column must own a logical B tile, including these copies.</p>
+right-hand sides in one distributed QR solve, not separate factorizations.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -2172,8 +2266,7 @@ defaults to the context mesh axes in order.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>If called outside shard_map, shapes are incompatible, or a
-process column owns no logical B tile.</p>
+                <p>If called outside shard_map or shapes are incompatible.</p>
               </div>
             </td>
           </tr>
