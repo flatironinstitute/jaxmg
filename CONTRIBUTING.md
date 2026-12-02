@@ -209,7 +209,7 @@ Compatibility by release:
 | `1.2.0` | `0.11.0` |
 | `1.3.0` | `0.11.1` |
 | `1.4.0` to `1.4.2` | `0.11.1`, `0.11.2`, `0.12.0`, `0.12.0.1` |
-| `1.5.0` | `0.11.2`, `0.12.0.1`, `0.12.1` |
+| `1.5.0` | `0.11.2`, `0.12.0`, `0.12.0.1`, `0.12.1` |
 
 Each JAXMg release must declare the JAX versions validated against its native
 backend in `pyproject.toml`. Keep the minimum FFI header version in
