@@ -16,9 +16,9 @@ Install the package with the extra matching your CUDA setup:
 
 ## JAX compatibility
 
-This development branch uses the public Collectives C FFI, available from JAX
-`0.11.2`, without linking XLA. Compatibility testing covers JAX `0.11.2`,
-`0.12.0.1`, and `0.12.1`. Released versions use the following JAX ranges:
+From `1.5.0`, JAXMg uses the public Collectives C FFI, available from JAX
+`0.11.2`, and no longer links XLA. Each release supports the JAX versions it
+was validated against:
 
 | JAXMg | JAX |
 |---|---|
@@ -26,6 +26,7 @@ This development branch uses the public Collectives C FFI, available from JAX
 | `1.2.0` | `0.11.0` |
 | `1.3.0` | `0.11.1` |
 | `1.4.0` to `1.4.2` | `0.11.1`, `0.11.2`, `0.12.0`, `0.12.0.1` |
+| `1.5.0` | `0.11.2`, `0.12.0.1`, `0.12.1` |
 
 ## Older releases
 

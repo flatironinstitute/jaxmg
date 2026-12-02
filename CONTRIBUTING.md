@@ -167,14 +167,14 @@ silently replace the documentation for a released wheel.
 This section is for maintainers.
 
 Before a final release, run `.github/workflows/release.yml` manually with a
-release candidate such as `1.4.2rc1`. The workflow builds all wheels, runs the
+release candidate such as `1.5.0rc1`. The workflow builds all wheels, runs the
 Jenkins GPU tests, and publishes to TestPyPI.
 
 After checking the TestPyPI installation, create the final tag:
 
 ```bash
-git tag v1.4.2
-git push origin v1.4.2
+git tag v1.5.0
+git push origin v1.5.0
 ```
 
 The tagged workflow repeats the build and test process, publishes to TestPyPI,
@@ -186,13 +186,14 @@ Publishing requires the Jenkins secrets, PyPI Trusted Publishers, and
 
 ## Versioning
 
-The development backend uses the public Collectives C FFI. It is built against
-the minimum supported `jaxlib` headers and does not link XLA C++ code. CI tests
-one compiled wheel against JAX `0.11.2`, `0.12.0.1`, and `0.12.1`; newer JAX
-versions still require validation before widening the supported range.
+Since `1.5.0`, the native backend uses the public Collectives C FFI. It is
+built against the minimum supported `jaxlib` headers and does not link XLA C++
+code, so CI tests one compiled wheel against every JAX version in the supported
+range. Newer JAX versions still require validation before widening that range.
 
-JAXMg releases are `MAJOR.MINOR.PATCH`. Earlier minor releases tracked changes
-to the internal XLA build; the C FFI removes that source-level dependency.
+JAXMg releases are `MAJOR.MINOR.PATCH`. Before `1.5.0`, minor releases tracked
+changes to the internal XLA build; the C FFI removes that source-level
+dependency.
 
 | Component | Meaning |
 |---|---|
@@ -208,6 +209,7 @@ Compatibility by release:
 | `1.2.0` | `0.11.0` |
 | `1.3.0` | `0.11.1` |
 | `1.4.0` to `1.4.2` | `0.11.1`, `0.11.2`, `0.12.0`, `0.12.0.1` |
+| `1.5.0` | `0.11.2`, `0.12.0.1`, `0.12.1` |
 
 Each JAXMg release must declare the JAX versions validated against its native
 backend in `pyproject.toml`. Keep the minimum FFI header version in
