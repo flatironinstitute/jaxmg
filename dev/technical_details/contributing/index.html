@@ -1462,6 +1462,21 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Test your changes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#full-test-suite" class="md-nav__link">
+    <span class="md-ellipsis">
+      Full test suite
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1618,6 +1633,21 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Test your changes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#full-test-suite" class="md-nav__link">
+    <span class="md-ellipsis">
+      Full test suite
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1702,6 +1732,10 @@
 improving the documentation, or
 <a href="https://github.com/flatironinstitute/jaxmg/pulls">opening a pull request</a>
 with a code change. Contributions of any size are welcome.</p>
+<p>For usage questions and support, use
+<a href="https://github.com/flatironinstitute/jaxmg/discussions/categories/q-a">GitHub Discussions</a>.
+Report reproducible bugs and feature requests through
+<a href="https://github.com/flatironinstitute/jaxmg/issues">GitHub Issues</a>.</p>
 <p>A typical contribution follows five steps:</p>
 <ol>
 <li>pull a clean copy of the repository and create a branch;</li>
@@ -1741,7 +1775,7 @@ git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </sp
 <p>Create a virtual environment and install the development dependencies:</p>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
 <span class="nb">source</span><span class="w"> </span>.venv/bin/activate
-python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[dev]"</span>
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[dev,checks]"</span>
 </code></pre></div>
 <p>For documentation-only work on a system without CUDA, install <code>.[docs]</code> and
 pytest instead.</p>
@@ -1787,6 +1821,11 @@ before running the GPU tests.</p>
 </tr>
 </tbody>
 </table>
+<p>Python linting and type checking run on CPU without the native backend:</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[checks]"</span>
+python<span class="w"> </span>-m<span class="w"> </span>ruff<span class="w"> </span>check<span class="w"> </span>src/jaxmg<span class="w"> </span>tests<span class="w"> </span>examples
+python<span class="w"> </span>-m<span class="w"> </span>mypy
+</code></pre></div>
 <p>The GPU suite distinguishes between <code>single_gpu</code> and <code>multi_gpu</code> tests. The
 multi-GPU tests launch one Python process per GPU. On a workstation with two
 GPUs, run the complete smoke suite with:</p>
@@ -1798,6 +1837,52 @@ python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> <
 <code>-m "single_gpu and not slow"</code> or <code>-m "multi_gpu and not slow"</code>. Tests
 requiring more GPUs than are visible are skipped. On Slurm systems, the test
 helper can use <code>srun</code> across the current allocation.</p>
+<h3 id="full-test-suite">Full test suite<a class="headerlink" href="#full-test-suite" title="Permanent link">¤</a></h3>
+<p>To include the longer validation sweeps, enable the comprehensive tests and
+omit the <code>not slow</code> filter:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">JAXMG_RUN_COMPREHENSIVE_GPU_TESTS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<span class="nv">JAXMG_GPU_TEST_LAUNCHER</span><span class="o">=</span>subprocess<span class="w"> </span><span class="se">\</span>
+python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-q<span class="w"> </span>tests
+</code></pre></div>
+<p>The largest cases require eight GPUs. Cases requiring unavailable GPUs are
+skipped, so a successful run on fewer devices does not cover every process
+grid. Within a Slurm allocation, use <code>JAXMG_GPU_TEST_LAUNCHER=srun</code> instead.
+The existing Jenkins smoke suite excludes the slow sweeps.</p>
+<p>The test launcher accepts the following environment variables:</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>JAXMG_RUN_COMPREHENSIVE_GPU_TESTS</code></td>
+<td>Set to <code>1</code> to enable the comprehensive sweeps; unset by default.</td>
+</tr>
+<tr>
+<td><code>JAXMG_GPU_TEST_LAUNCHER</code></td>
+<td><code>subprocess</code> for local GPUs or <code>srun</code> for a Slurm allocation. Defaults to <code>srun</code> when <code>SLURM_JOB_ID</code> is set, otherwise <code>subprocess</code>.</td>
+</tr>
+<tr>
+<td><code>JAXMG_GPU_TEST_TIMEOUT</code></td>
+<td>Timeout in seconds for each launched test case; defaults to <code>300</code>.</td>
+</tr>
+<tr>
+<td><code>JAXMG_GPU_TEST_GPUS_PER_NODE</code></td>
+<td>Override the GPU count inferred from Slurm or the local devices.</td>
+</tr>
+<tr>
+<td><code>JAXMG_GPU_TEST_SRUN_MAX_NODES</code></td>
+<td>Override the number of available Slurm nodes. <code>JAXMG_GPU_TEST_SRUN_NODES</code> is also accepted when this is unset.</td>
+</tr>
+<tr>
+<td><code>JAXMG_GPU_TEST_SRUN_GPU_ARGS</code></td>
+<td>Additional GPU-binding arguments for <code>srun</code>, for example <code>--gpus-per-task=1</code>.</td>
+</tr>
+</tbody>
+</table>
 <h2 id="open-a-pull-request">Open a pull request<a class="headerlink" href="#open-a-pull-request" title="Permanent link">¤</a></h2>
 <p>Push your branch and
 <a href="https://github.com/flatironinstitute/jaxmg/compare">open a pull request</a>:</p>
@@ -1812,6 +1897,8 @@ helper can use <code>srun</code> across the current allocation.</p>
 </ul>
 <p>Generated build outputs should not be committed.</p>
 <h2 id="continuous-integration">Continuous integration<a class="headerlink" href="#continuous-integration" title="Permanent link">¤</a></h2>
+<p>For Python changes, GitHub Actions runs linting and type checking on pushes
+and pull requests, independently of the wheel builds.</p>
 <p>The release build and GPU tests run on separate systems:</p>
 <ol>
 <li><strong>GitHub Actions builds</strong> CUDA 12 and CUDA 13 backends for <code>x86_64</code> and
@@ -1830,6 +1917,7 @@ not runtime-tested by Jenkins.</p>
 <ul>
 <li><code>.github/workflows/build-wheels.yml</code>;</li>
 <li><code>.github/workflows/ci.yml</code>;</li>
+<li><code>.github/workflows/python-checks.yml</code>;</li>
 <li><code>.github/workflows/jenkins-test.yml</code>;</li>
 <li><code>.github/workflows/jax-compat.yml</code>;</li>
 <li><code>.jenkins/Jenkinsfile</code>.</li>
@@ -1938,7 +2026,7 @@ dependency.</p>
 </tr>
 <tr>
 <td><code>1.5.0</code></td>
-<td><code>0.11.2</code>, <code>0.12.0.1</code>, <code>0.12.1</code></td>
+<td><code>0.11.2</code>, <code>0.12.0</code>, <code>0.12.0.1</code>, <code>0.12.1</code></td>
 </tr>
 </tbody>
 </table>
