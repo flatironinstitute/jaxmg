@@ -222,7 +222,7 @@ git push origin v1.5.0
 ```
 
 The tagged workflow repeats the build and test process, publishes to TestPyPI,
-waits for approval, then publishes to PyPI and creates the GitHub release.
+then publishes to PyPI and creates the GitHub release. Manual runs stop at TestPyPI.
 
 Publishing requires the Jenkins secrets, PyPI Trusted Publishers, and
 `testpypi` and `pypi` GitHub environments described in
