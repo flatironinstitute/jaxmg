@@ -26,6 +26,10 @@ affiliations:
  - name: Center for Computational Quantum Physics, Flatiron Institute, 162 Fifth Avenue, New York, NY 10010, USA
    index: 3
    ror: 00sekdz59
+reviewers:
+  - github: DanBoringName
+    name: Daniel Corva
+    orcid: 0009-0005-8546-0245
 date: 4 August 2026
 bibliography: paper.bib
 
