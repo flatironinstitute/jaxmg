@@ -30,6 +30,9 @@ reviewers:
   - github: DanBoringName
     name: Daniel Corva
     orcid: 0009-0005-8546-0245
+  - github: KaranSinghDev
+    name: Karan Singh
+    orcid: 0009-0000-0920-2379 
 date: 4 August 2026
 bibliography: paper.bib
 
