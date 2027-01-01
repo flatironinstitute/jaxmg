@@ -222,7 +222,7 @@ git push origin v1.5.0
 ```
 
 The tagged workflow repeats the build and test process, publishes to TestPyPI,
-waits for approval, then publishes to PyPI and creates the GitHub release.
+then publishes to PyPI and creates the GitHub release. Manual runs stop at TestPyPI.
 
 Publishing requires the Jenkins secrets, PyPI Trusted Publishers, and
 `testpypi` and `pypi` GitHub environments described in
@@ -254,6 +254,7 @@ Compatibility by release:
 | `1.3.0` | `0.11.1` |
 | `1.4.0` to `1.4.2` | `0.11.1`, `0.11.2`, `0.12.0`, `0.12.0.1` |
 | `1.5.0` | `0.11.2`, `0.12.0`, `0.12.0.1`, `0.12.1` |
+| `1.5.1` | `0.11.2`, `0.12.0`, `0.12.0.1`, `0.12.1`, `0.12.2` |
 
 Each JAXMg release must declare the JAX versions validated against its native
 backend in `pyproject.toml`. Keep the minimum FFI header version in

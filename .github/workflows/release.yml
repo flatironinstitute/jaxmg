@@ -2,7 +2,7 @@ name: Release
 
 # Tag-driven release. Builds BOTH arches on GHA (single x86 build feeds both the
 # Jenkins GPU test and the publish), gates on the A100 tests, publishes to
-# TestPyPI automatically, then to PyPI after a manual approval. PyPI auth is via
+# TestPyPI automatically, then to PyPI on tag pushes. PyPI auth is via
 # Trusted Publishing (OIDC) -- no tokens stored anywhere.
 
 on:
@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'x.y.z[pre] for a dry run (no tag)'
+        description: 'x.y.z[pre] for a TestPyPI-only run'
         required: false
 
 permissions:
@@ -92,6 +92,7 @@ jobs:
           skip-existing: true
 
   publish-pypi:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     needs: publish-testpypi
     runs-on: ubuntu-latest
     environment: pypi   # add a required reviewer to this environment -> approval gate
